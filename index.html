@@ -80,6 +80,10 @@ nav a{border-color:var(--ac);color:var(--ac)}
 <div class="card wide"><h2>Status lights (rough guide – thresholds in CFG are guesses, tune them). Tab-title dot = river only; "Overall" = worst light</h2><div id="lt" class="lt mu">Loading…</div></div>
 <div class="card wide"><h2>NWS alerts for this point</h2><div id="al" class="mu">Loading…</div></div>
 <div class="card wide"><h2>Next 24 hours, hour by hour: expected rain (inches per hour)</h2><div id="h24" class="mu">Loading…</div><div class="mu" id="h24s"></div></div>
+<div class="card wide"><h2>Oz Farm weather station: live from the farm (Tempest)</h2>
+<div class="links"><a href="#" id="tw1">Now</a><a href="#" id="tw2">Graphs</a><a href="https://tempestwx.com/station/242542/" target="_blank">Open full station page</a></div>
+<iframe id="tfr" loading="lazy" style="height:620px"></iframe>
+<div class="mu">Readings come straight from the farm's Tempest station. Check its rain against the model numbers on this page.</div></div>
 <div class="card wide"><h2>Rain ahead, inches (lowest–highest of the models)</h2><div class="row" id="ra">Loading…</div></div>
 <div class="card wide"><h2>Danger windows: high tide (plus current ocean anomaly) with rain in the 12 h before, next 7 days</h2><div class="hl" id="dw">Loading…</div><div class="mu">Orange = a big tide or heavy rain; red = both. Rain is one model; the anomaly is assumed to persist.</div></div>
 <details class="card wide"><summary class="mu"><b>Data sources</b> <span id="dsum"></span></summary><table class="tl" id="dst"></table></details></div>
@@ -182,7 +186,7 @@ const LINKS={
 'Models':[['Pivotal Weather','https://www.pivotalweather.com/model.php?p=qpf_acc'],['Pivotal HRRR','https://www.pivotalweather.com/model.php?m=hrrr'],['Pivotal ECMWF','https://www.pivotalweather.com/model.php?m=ecmwf_full'],['Tropical Tidbits','https://www.tropicaltidbits.com/analysis/models/'],['CW3E atmospheric river','https://cw3e.ucsd.edu/ar-forecasts/'],['Windy','https://www.windy.com/38.92/-123.69?rain'],['NWS Eureka','https://www.weather.gov/eka/'],['NWS Bay Area','https://www.weather.gov/mtr/']],
 'Tides, ocean & Kelvin wave':[['Arena Cove water levels','https://tidesandcurrents.noaa.gov/waterlevels.html?id=9416841'],['Arena Cove station','https://tidesandcurrents.noaa.gov/stationhome.html?id=9416841'],['Buoy 46014','https://www.ndbc.noaa.gov/station_page.php?station=46014'],['CDIP waves','https://cdip.ucsd.edu/'],['Surfline: Point Arena','https://www.surfline.com/search/point%20arena'],['Point Arena surf cam','https://thesurfersview.com/live-cams/california/point-arena-webcam-and-surf-report/'],['NOAA ENSO / Kelvin wave','https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/'],['Perigee/moon dates','https://www.timeanddate.com/astronomy/moon/distance.html'],['Moon phases (timeanddate)','https://www.timeanddate.com/moon/phases/'],['Tides4Fishing Point Arena','https://tides4fishing.com/us/california/point-arena']],
 'Roads, power, emergency':[['Caltrans QuickMap','https://quickmap.dot.ca.gov'],['Hwy 1 conditions','https://roads.dot.ca.gov/roadscell.php?roadnumber=1'],['Hwy 128 conditions','https://roads.dot.ca.gov/roadscell.php?roadnumber=128'],['Caltrans cams','https://cwwp2.dot.ca.gov/vm/streamlist.htm'],['CHP incidents','https://cad.chp.ca.gov/'],['MendoReady','https://mendoready.org'],['Genasys Protect (evac zones)','https://protect.genasys.com'],['PG&E outages','https://pgealerts.alerts.pge.com/outage-tools/outage-map/'],['ALERTCalifornia cams','https://alertcalifornia.org']],
-'Local news & info':[['Point Arena weather hub','https://pointarena.ca.gov/weather'],['Mendocino Voice','https://mendovoice.com'],['Lost Coast Outpost','https://lostcoastoutpost.com'],['KZYX','https://www.kzyx.org'],['Drought Monitor','https://droughtmonitor.unl.edu']]};
+'Local news & info':[['Point Arena weather hub','https://pointarena.ca.gov/weather'],['Mendocino Voice','https://mendovoice.com'],['Lost Coast Outpost','https://lostcoastoutpost.com'],['KZYX','https://www.kzyx.org'],['Drought Monitor','https://droughtmonitor.unl.edu'],['Oz Farm Tempest station','https://tempestwx.com/station/242542/']]};
 
 const $=s=>document.querySelector(s);
 const LOG={},lbl=u=>{const x=new URL(u);return x.host+'/'+x.pathname.split('/').filter(Boolean).slice(0,2).filter(z=>!/\d/.test(z)||/^v\d$/.test(z)).join('/')};
@@ -251,6 +255,7 @@ const wz=(o,id)=>$(id).src=`https://embed.windy.com/embed2.html?lat=${LAT}&lon=$
 wz('rain','#w1');wz('waves','#w2');
 const wz2=(o,id,la,lo,z)=>$(id).src=`https://embed.windy.com/embed2.html?lat=${la}&lon=${lo}&zoom=${z}&overlay=${o}&metricRain=in&metricTemp=%C2%B0F&metricWind=mph`;
 wz2('satellite','#w3',38,-135,3);wz2('rain','#w4',40,-135,4);
+{const tf=u=>$('#tfr').src='https://tempestwx.com/station/242542/'+u;tf('grid');$('#tw1').onclick=e=>{e.preventDefault();tf('grid')};$('#tw2').onclick=e=>{e.preventDefault();tf('graph/?embed=true')}}
 const refImgs=()=>document.querySelectorAll('img.r').forEach(i=>{i.src=i.dataset.s+(i.dataset.s.includes('?')?'&':'?')+'t='+Date.now()});
 
 async function alerts(){try{const j=await J(`https://api.weather.gov/alerts/active?point=${LAT.toFixed(4)},${LON.toFixed(4)}`);const f=j.features||[];
